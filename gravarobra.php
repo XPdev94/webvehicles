@@ -1,7 +1,10 @@
-<?php require_once('Connections/LLUIS.php'); ?>
-<?php session_start();
-$_SESSION['CODIOBRA'] = $_POST['CODIOBRA'];
+<?php
+require_once('Connections/LLUIS.php');
+session_start();
+$_SESSION['CODIOBRA'] = $_POST['CODIOBRA'] ?? '';
+$_SESSION['ARXIUPUJAT'] = 'NO';
 header("Location:afegircanvi.php");
+exit;
 ?>
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <html>

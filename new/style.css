@@ -178,13 +178,13 @@ h2 {
 .floating-field {
 	position: relative;
 }
-.floating-field input {
-	min-height: 3.625rem;
-	padding: 1.5rem .75rem .5rem;
+.fields .floating-field input {
+	min-height: 4.25rem;
+	padding: 2rem .75rem .625rem;
 }
 .fields .floating-field label {
 	position: absolute;
-	top: .875rem;
+	top: 1.375rem;
 	left: .75rem;
 	color: var(--ink);
 	font-weight: 400;
@@ -194,7 +194,7 @@ h2 {
 }
 .floating-field input:is(:focus, :not(:placeholder-shown), :autofill) + label {
 	color: #5c636a;
-	transform: translateY(-.5rem) scale(.85);
+	transform: translateY(-.875rem) scale(.85);
 }
 @media (prefers-reduced-motion: reduce) {
 	.fields .floating-field label {

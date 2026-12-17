@@ -407,9 +407,9 @@ function checklistQuestionGroups(array $questions): array
     $labels = [
         'Motor i líquids' => [
             ['Nivell d’oli', 'Nivel de aceite', 'Nivel de aceite del motor', 'Nivell oli'],
-            ['Nivell d’aigua del radiador', 'Nivel de agua del radiador', 'Nivel del agua del radiador', 'Nivel de refrigerante'],
+            ['Nivell d’aigua del radiador', 'Nivel de agua del radiador', 'Nivel del agua del radiador', 'Nivel agua radiador', 'Nivel de refrigerante'],
             ['Nivell líquid netejaparabrises', 'Nivel líquido limpiaparabrisas', 'Nivel de líquido limpiaparabrisas', 'Nivel líquido parabrisas', 'Nivell líquid neteja parabrises'],
-            ['Estat de les escombretes', 'Estado de las escobillas', 'Estado escobillas parabrisas', 'Estado de las escobillas del limpiaparabrisas'],
+            ['Estat de les escombretes', 'Estado de las escobillas', 'Estat escombretes neteja parabrises', 'Estado escobillas parabrisas', 'Estado de las escobillas del limpiaparabrisas'],
         ],
         'Pneumàtics' => [
             ['Pressió de les rodes', 'Presión de las ruedas', 'Presión de los neumáticos'],
@@ -418,10 +418,17 @@ function checklistQuestionGroups(array $questions): array
         'Seguretat i equipament' => [
             ['Kit antipunxades / Roda de recanvi', 'Kit antipinchazos / Rueda de repuesto', 'Kit antipunxades', 'Roda de recanvi', 'Kit antipinchazos', 'Rueda de repuesto'],
             ['Estat dels frens', 'Estado de los frenos', 'Estado frenos'],
-            ['Funcionament de les llums', 'Funcionamiento de las luces', 'Funcionamiento luces'],
+            ['Funcionament de les llums', 'Funcionamiento de las luces', 'Funcionamiento de luces', 'Funcionamiento luces'],
             ['Hi ha triangles', 'Hay triángulos', 'Triángulos'],
             ['Hi ha armilla reflectant', 'Hay chaleco reflectante', 'Chaleco reflectante'],
             ['Hi ha extintor (2 kg)', 'Hay extintor (2 kg)', 'Extintor (2 kg)', 'Extintor 2 kg'],
+            ['Hi ha extintor (6 kg)', 'Hay extintor (6 kg)', 'Extintor (6 kg)', 'Extintor 6 kg'],
+            ['Manta elèctrica', 'Manta eléctrica'],
+            ['Hi ha 1 cunya', 'Hay 1 cuña', 'Cunya', 'Cuña', 'Hi ha cunyes', 'Hay cuñas'],
+        ],
+        'Documentació' => [
+            ['Documentació ITV', 'Documentación ITV'],
+            ['Documents del cotxe', 'Documentos del coche', 'Documents cotxe', 'Documentos coche', 'Documentació del vehicle', 'Documentación del vehículo'],
         ],
         'Neteja' => [
             ['Cotxe net', 'Coche limpio', 'Vehicle net', 'Vehículo limpio'],
@@ -429,6 +436,16 @@ function checklistQuestionGroups(array $questions): array
         'Farmaciola' => [
             ['Aigua oxigenada 250 ml', 'Agua oxigenada 250 ml'],
             ['Alcohol 250 ml', 'Alcohol 250 ml'],
+            ['Povidona iodada 50 ml', 'Povidona yodada 50 ml', 'Povidona iodada', 'Povidona yodada'],
+            ['Sèrum fisiològic', 'Suero fisiológico', 'Sérum fisiológico'],
+            ['Cotó', 'Algodón'],
+            ['Esparadrap', 'Esparadrapo'],
+            ['Guants de làtex', 'Guantes de látex', 'Guants làtex', 'Guantes látex'],
+            ['Gasses estèrils', 'Gasas estériles', 'Gases estèrils'],
+            ['Benes de gassa', 'Vendas de gasa', 'Benes de gasa'],
+            ['Tiretes', 'Tiritas'],
+            ['Pinces', 'Pinzas', 'Pinzas botiquín', 'Pinzas botiquin', 'Pinces farmaciola'],
+            ['Tisores', 'Tijeras', 'Tisores farmaciola', 'Tijeras botiquín'],
         ],
     ];
 
@@ -480,7 +497,17 @@ function checklistQuestionGroups(array $questions): array
 
     foreach ($questions as $question) {
         $description = trim((string) $question['DESCRIPCION']);
-        [$category, $catalan, $spanish] = $lookup[$normalize($description)] ?? ['Altres elements', '', ''];
+        $match = $lookup[$normalize($description)] ?? null;
+        if ($match === null && strpos($description, '/') !== false) {
+            foreach (explode('/', $description) as $part) {
+                $partKey = $normalize($part);
+                if ($partKey !== '' && isset($lookup[$partKey])) {
+                    $match = $lookup[$partKey];
+                    break;
+                }
+            }
+        }
+        [$category, $catalan, $spanish] = $match ?? ['Altres elements', '', ''];
         $groups[$category][] = [$question, $catalan, $spanish, $description];
     }
 
@@ -492,39 +519,13 @@ function renderChecklist(
     ?array $notice,
     array $record,
     array $questions,
-    array $missing,
-    array $reviewTypes,
-    array $incidentTypes
+    array $missing
 ): void {
     layout('Checklist del vehículo', $worker, $notice);
     $url = h(recordUrl($record['IDVEHICLETREB']));
     ?>
             <div class="checklist-page">
                 <?php pageHeading('Checklist del vehículo', recordDescription($record)); ?>
-                <section class="card review-details" aria-label="Datos de la revisión">
-                    <form method="post" action="<?= $url ?>" class="fields">
-                        <?php csrf(); ?>
-                        <label>Tipo de revisión
-                            <select name="type"
-                                required><?php options($reviewTypes, 'IDTIPUSREVISIO', $record['IDTIPUSREVISIO']); ?></select>
-                        </label>
-                        <div class="actions"><button class="button button-secondary" name="action"
-                                value="review-type">Guardar
-                                tipo de revisión</button></div>
-                    </form>
-                    <?php if ($incidentTypes): ?>
-                        <form method="post" action="<?= $url ?>" class="fields">
-                            <?php csrf(); ?>
-                            <label>Tipo de incidencia
-                                <select name="type"
-                                    required><?php options($incidentTypes, 'IDVEHICLEINC', $record['IDVEHICLEINC']); ?></select>
-                            </label>
-                            <div class="actions"><button class="button button-secondary" name="action"
-                                    value="incident-type">Guardar
-                                    tipo de incidencia</button></div>
-                        </form>
-                    <?php endif; ?>
-                </section>
 
                 <?php if (!$questions): ?>
                     <form method="post" action="<?= $url ?>" class="actions">

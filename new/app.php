@@ -232,24 +232,6 @@ try {
                     }
                     $notice = ['text' => 'Completa los campos marcados para continuar.', 'tone' => 'error'];
                 }
-                if ($stage === 'checklist' && $action === 'review-type') {
-                    $type = (int) field($_POST, 'type');
-                    if (!choiceExists(reviewTypes($db, $worker), 'IDTIPUSREVISIO', $type)) {
-                        throw new DomainException('Selecciona un tipo de revisión disponible.');
-                    }
-                    query($db, 'UPDATE VEHICLESTREBS SET IDTIPUSREVISIO = ? WHERE IDVEHICLETREB = ?
-                                AND (FINALCHECKLIST IS NULL OR FINALCHECKLIST <> -1)', [$type, $recordId]);
-                    go($url, 'Tipo de revisión guardado.');
-                }
-                if ($stage === 'checklist' && $action === 'incident-type') {
-                    $type = (int) field($_POST, 'type');
-                    if (!choiceExists(incidentTypes($db), 'IDVEHICLEINC', $type)) {
-                        throw new DomainException('Selecciona un tipo de incidencia disponible.');
-                    }
-                    query($db, 'UPDATE VEHICLESTREBS SET IDVEHICLEINC = ? WHERE IDVEHICLETREB = ?
-                                AND (FINALCHECKLIST IS NULL OR FINALCHECKLIST <> -1)', [$type, $recordId]);
-                    go($url, 'Tipo de incidencia guardado.');
-                }
                 if ($stage === 'photos' && $action === 'photo') {
                     savePhoto($db, $worker, $record, $_FILES['photo'] ?? []);
                     go($url, 'Foto guardada.');
@@ -273,9 +255,7 @@ try {
                 $notice,
                 $record,
                 checklist($db, $record),
-                $missing,
-                reviewTypes($db, $worker),
-                incidentTypes($db)
+                $missing
             );
         } else {
             renderPhotos($worker, $notice, $record);

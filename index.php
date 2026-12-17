@@ -1,5 +1,6 @@
-<?php require_once('Connections/LLUIS.php'); ?>
 <?php
+require_once('Connections/LLUIS.php');
+session_start();
 
 $msg = '';
 

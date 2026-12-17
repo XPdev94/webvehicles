@@ -1,9 +1,15 @@
-<?php require_once('Connections/LLUIS.php'); ?>
-<?php session_start();
-mysql_select_db($database_LLUIS, $LLUIS);
-$updateSQL = "UPDATE VEHICLESTREBS SET IDVEHICLEINC='".$_POST['TIPUSINCIDENCIA']."' WHERE IDVEHICLETREB=".$MAXID;
-$Result1 = mysql_query($updateSQL, $LLUIS) or die(mysql_error());
+<?php
+require_once('Connections/LLUIS.php');
+session_start();
+mysqli_select_db($LLUIS, $database_LLUIS);
+$MAXID = (int) ($_SESSION['MAXID'] ?? 0);
+$tipus = (int) ($_POST['TIPUSINCIDENCIA'] ?? 0);
+if ($MAXID > 0) {
+	$updateSQL = "UPDATE VEHICLESTREBS SET IDVEHICLEINC='".$tipus."' WHERE IDVEHICLETREB=".$MAXID;
+	$Result1 = mysqli_query($LLUIS, $updateSQL) or die(mysqli_error($LLUIS));
+}
 header("Location:checklist.php");
+exit;
 ?>
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <html>
